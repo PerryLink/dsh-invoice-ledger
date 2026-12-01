@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-invoice-ledger-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-invoice-ledger-hero-zh-light.webp" width="100%" alt="dsh-invoice-ledger 横幅：右侧是一份 5 行发票台账，第 1、2 行共用同一个发票键、第 3 行价税合计 300.00 与金额加税额 226.00 不符、第 5 行开票日期 2026-10-20 晚于基准日 2026-10-15；下方是 3 条差异、12 条执行 / 14 条未执行规则和三页工作簿，数据取自 samples/quickstart">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-zh-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-zh-light.webp" width="100%" alt="dsh-invoice-ledger 横幅：右侧是一份 5 行发票台账，第 1、2 行共用同一个发票键、第 3 行价税合计 300.00 与金额加税额 226.00 不符、第 5 行开票日期 2026-10-20 晚于基准日 2026-10-15；下方是 3 条差异、12 条执行 / 14 条未执行规则和三页工作簿，数据取自 samples/quickstart">
 </picture>
 
 # dsh-invoice-ledger
@@ -39,7 +39,7 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 
 ## 它是什么
 
-![dsh-invoice-ledger 真实终端运行](docs/assets/dsh-invoice-ledger-demo.gif)
+![dsh-invoice-ledger 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
 
 *本仓库一次真实运行的动图回放。*
 
@@ -48,8 +48,8 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 有两处是刻意的：判重只看**发票代码 + 号码，不看金额**，所以金额写错也仍会被判为重复；报告会逐一列出这一版**没有执行**的规则——一份台账报了 4 条差异、另有 14 条规则没跑，不等于只有 4 个问题。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-invoice-ledger-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="dsh-invoice-ledger 结构：台账文件与 26 条规则库汇流入 invoice_ledger 闸门，按 params.check.kind 派发；执行通道 12 条规则产出 3 条指到行的差异，未执行通道把 14 条规则按 id 与检查类型单列；两条通道再汇流到先列未执行、再列差异的 Markdown 报告和三页工作簿">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="dsh-invoice-ledger 结构：台账文件与 26 条规则库汇流入 invoice_ledger 闸门，按 params.check.kind 派发；执行通道 12 条规则产出 3 条指到行的差异，未执行通道把 14 条规则按 id 与检查类型单列；两条通道再汇流到先列未执行、再列差异的 Markdown 报告和三页工作簿">
 </picture>
 
 ## 三步上手

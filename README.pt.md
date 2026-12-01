@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
-  <img src="docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="Banner do dsh-invoice-ledger: à direita, um livro de faturas de cinco linhas em que as linhas 1 e 2 compartilham a mesma chave de fatura, a linha 3 tem um total de 300,00 que não bate com valor mais imposto (226,00) e a linha 5 está datada de 2026-10-20, depois do dia de verificação 2026-10-15; abaixo, 3 achados, 12 regras executadas / 14 não executadas e um livro de três folhas, tudo de samples/quickstart">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="Banner do dsh-invoice-ledger: à direita, um livro de faturas de cinco linhas em que as linhas 1 e 2 compartilham a mesma chave de fatura, a linha 3 tem um total de 300,00 que não bate com valor mais imposto (226,00) e a linha 5 está datada de 2026-10-20, depois do dia de verificação 2026-10-15; abaixo, 3 achados, 12 regras executadas / 14 não executadas e um livro de três folhas, tudo de samples/quickstart">
 </picture>
 
 # dsh-invoice-ledger
@@ -42,11 +42,11 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 Há duas decisões deliberadas. Uma duplicidade é identificada por **código + número da fatura, nunca pelo valor**, portanto um erro no valor continua a aparecer como duplicidade. E o relatório enumera, uma a uma, todas as regras que esta versão **não conseguiu executar**: um livro com quatro achados e catorze regras não executadas não são quatro problemas.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-invoice-ledger-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="Estrutura do dsh-invoice-ledger: o arquivo do livro e o pacote de 26 regras confluem no portão invoice_ledger, que despacha por params.check.kind; o canal executado (12 regras) produz 3 achados por linha, o canal não executado lista 14 ids de regra com o tipo, e os dois canais voltam a confluir no relatório Markdown (primeiro o não executado, depois os achados) e no livro de três folhas">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="Estrutura do dsh-invoice-ledger: o arquivo do livro e o pacote de 26 regras confluem no portão invoice_ledger, que despacha por params.check.kind; o canal executado (12 regras) produz 3 achados por linha, o canal não executado lista 14 ids de regra com o tipo, e os dois canais voltam a confluir no relatório Markdown (primeiro o não executado, depois os achados) e no livro de três folhas">
 </picture>
 
-![dsh-invoice-ledger: execução real de terminal](docs/assets/dsh-invoice-ledger-demo.gif)
+![dsh-invoice-ledger: execução real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
 
 *Repetição animada de uma execução real registrada neste repositório.*
 

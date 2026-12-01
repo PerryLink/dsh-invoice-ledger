@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
-  <img src="docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="dsh-invoice-ledger बैनर: दाईं ओर पाँच पंक्तियों की चालान बही, जिसमें पंक्ति 1-2 एक ही चालान कुंजी साझा करती हैं, पंक्ति 3 का कुल 300.00 राशि + कर (226.00) से मेल नहीं खाता, और पंक्ति 5 की तारीख 2026-10-20 जाँच दिवस 2026-10-15 के बाद है; नीचे 3 अंतर, 12 लागू / 14 अनुपयोगी नियम और तीन-शीट वर्कबुक, डेटा samples/quickstart से">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="dsh-invoice-ledger बैनर: दाईं ओर पाँच पंक्तियों की चालान बही, जिसमें पंक्ति 1-2 एक ही चालान कुंजी साझा करती हैं, पंक्ति 3 का कुल 300.00 राशि + कर (226.00) से मेल नहीं खाता, और पंक्ति 5 की तारीख 2026-10-20 जाँच दिवस 2026-10-15 के बाद है; नीचे 3 अंतर, 12 लागू / 14 अनुपयोगी नियम और तीन-शीट वर्कबुक, डेटा samples/quickstart से">
 </picture>
 
 # dsh-invoice-ledger
@@ -42,11 +42,11 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 दो बातें जानबूझकर ऐसी हैं। दोहराव **इनवॉइस कोड + नंबर से तय होता है, राशि से कभी नहीं**, इसलिए राशि में गलती होने पर भी वह दोहराव के रूप में दिखेगा। और रिपोर्ट उन हर नियम को नाम लेकर गिनाती है जो इस संस्करण में **नहीं चले**: चार विसंगतियाँ और चौदह बिना चले नियम, चार समस्याएँ नहीं हैं।
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-invoice-ledger-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="dsh-invoice-ledger संरचना: बही फ़ाइल और 26 नियमों का पैक invoice_ledger गेट में मिलते हैं, जो params.check.kind से वितरित करता है; लागू चैनल (12 नियम) 3 पंक्ति-स्तरीय अंतर देता है, अनुपयोगी चैनल 14 नियम आईडी और प्रकार सूचीबद्ध करता है, और दोनों चैनल Markdown रिपोर्ट (पहले अनुपयोगी, फिर अंतर) और तीन-शीट वर्कबुक पर फिर मिलते हैं">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="dsh-invoice-ledger संरचना: बही फ़ाइल और 26 नियमों का पैक invoice_ledger गेट में मिलते हैं, जो params.check.kind से वितरित करता है; लागू चैनल (12 नियम) 3 पंक्ति-स्तरीय अंतर देता है, अनुपयोगी चैनल 14 नियम आईडी और प्रकार सूचीबद्ध करता है, और दोनों चैनल Markdown रिपोर्ट (पहले अनुपयोगी, फिर अंतर) और तीन-शीट वर्कबुक पर फिर मिलते हैं">
 </picture>
 
-![dsh-invoice-ledger का असली टर्मिनल रन](docs/assets/dsh-invoice-ledger-demo.gif)
+![dsh-invoice-ledger का असली टर्मिनल रन](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
 
 *इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
 
