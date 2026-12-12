@@ -7,13 +7,13 @@
 
 # dsh-invoice-ledger
 
-Current version `0.1.9`.
+Current version `0.1.10`.
 
 **Check the whole invoice ledger before it is booked — every difference points at a row and carries its basis.**
 
 An invoice-ledger checker plugin for DeepSeek Harness, built for finance and reimbursement reviewers: it reads one ledger and checks duplicate claims, arithmetic, buyer identity, dates and template placeholders, then returns an anomaly list plus a three-sheet workbook. It never modifies the original, never goes online and never calls a model.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+Last verified on DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

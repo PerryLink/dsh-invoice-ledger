@@ -11,7 +11,7 @@
 
 Complemento de verificação de livros de faturas para o DeepSeek Harness, feito para revisores financeiros e de reembolso: lê um livro e verifica duplicidades, aritmética, titular, datas e modelos; devolve uma lista de anomalias e um livro de trabalho de três folhas. Não altera o original, não acede à rede e não chama nenhum modelo.
 
-Última verificação: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 
 [Instalação](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

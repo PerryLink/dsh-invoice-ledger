@@ -7,13 +7,13 @@
 
 # dsh-invoice-ledger
 
-当前版本 `0.1.9`。
+当前版本 `0.1.10`。
 
 **在发票入账之前把台账逐行核完——每条差异都指到行、给出依据。**
 
 面向财务与报销审核岗的 DeepSeek Harness 检查插件：读一份台账，核对重复报销、价税勾稽、抬头、日期与模板占位符，输出异常清单和三页工作簿；不改原件、不联网、不调用模型。
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-alpha.1`（2026-12-12）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
