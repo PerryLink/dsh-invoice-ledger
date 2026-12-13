@@ -7,7 +7,7 @@
 
 # dsh-invoice-ledger
 
-当前版本 `0.1.12`。
+当前版本 `0.1.13`。
 
 **在发票入账之前把台账逐行核完——每条差异都指到行、给出依据。**
 
@@ -39,9 +39,9 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 
 ## 它是什么
 
-![dsh-invoice-ledger 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
+![dsh-invoice-ledger 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
 
-*本仓库一次真实运行的动图回放。*
+*示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
 
 `dsh-invoice-ledger` 读一份发票台账，逐行核对：同一张发票有没有被记两次、价税合计在容差内是否等于金额加税额、购方抬头是不是本公司（或已登记分支机构）、开票日期是否落在所属期且不在未来、单元格里是否还留着 `XX公司` 这类模板文字。结果是一份异常清单（指到行，给出实际值、期望值、建议处理与依据）和一份三页工作簿。
 

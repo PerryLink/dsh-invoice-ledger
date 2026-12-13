@@ -7,7 +7,7 @@
 
 # dsh-invoice-ledger
 
-Current version `0.1.12`.
+Current version `0.1.13`.
 
 **Check the whole invoice ledger before it is booked — every difference points at a row and carries its basis.**
 
@@ -48,9 +48,9 @@ Two things are deliberate. A duplicate is keyed on **invoice code + number, neve
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-flow-v5-light.svg" width="100%" alt="dsh-invoice-ledger structure: the ledger file and the 26-rule pack merge into the invoice_ledger gate, which dispatches by params.check.kind; the executed channel (12 rules) yields 3 row-level findings, the not-executed channel lists 14 rule ids by id and kind, and both channels re-converge on the markdown report (not executed first, then findings) and the three-sheet workbook">
 </picture>
 
-![dsh-invoice-ledger: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
+![dsh-invoice-ledger: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 ## Three-step setup
 
