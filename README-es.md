@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="Banner de dsh-invoice-ledger: a la derecha, un libro de facturas de cinco filas donde las filas 1 y 2 comparten una misma clave de factura, la fila 3 tiene un total de 300,00 que no coincide con importe más impuesto (226,00) y la fila 5 está fechada el 2026-10-20, posterior al día de control 2026-10-15; debajo, 3 hallazgos, 12 reglas ejecutadas / 14 no ejecutadas y un libro de tres hojas, todo de samples/quickstart">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de dsh-invoice-ledger: la llamada invoice_ledger expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y el informe de salida real">
+
+<sub>Captura real (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): representación de la interfaz web del resultado de <code>invoice_ledger</code> — la ruta del libro de facturas, el día de control <code>2026-10-15</code> y la ruta del libro de anomalías como entrada, y el informe Markdown real que devolvió la herramienta como salida (5 filas de libro, 3 errores, 12 reglas ejecutadas / 14 no ejecutadas). La sesión es un fixture construido a partir de la salida real de la herramienta y cargado por el host, no un mockup.</sub>
 
 # dsh-invoice-ledger
+
+Versión actual `0.1.14`.
 
 **Revisa todo el libro de facturas antes de contabilizarlo: cada diferencia señala la fila y trae su fundamento.**
 
@@ -307,6 +308,8 @@ node ../scripts/sync-shared.mjs dsh-invoice-ledger   # actualizar el kit compart
 | `rules/evidence/clauses.md` | Registro de verificación de cláusulas |
 | `tests/` | vitest: comportamiento de reglas y semántica de límites |
 | `samples/quickstart/` | Ejemplo de inicio rápido en un comando |
+
+El hero del README es ahora una **captura real de la tarjeta de resultado de la herramienta**, `docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png`: la salida real de la herramienta sobre la muestra incluida en `samples/quickstart` se convirtió con `make-session.mjs` en una sesión fixture v4 validada por el host, la renderizó la interfaz web de DSH v0.3.0-rc.1 en un `DSH_HOME` aislado y se capturó con Playwright (2026-12-13; tubería de captura: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). Los banners hero antiguos generados, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
 
 El paquete de reglas es datos, no código: edita `rules/*.yaml` para cambiar el conjunto sin tocar TypeScript, y el paquete se valida al cargar en vez de confiarse. Las imágenes del README las genera [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) de forma programática (Pillow para el banner hero, SVG escrito a mano para el diagrama de estructura) y se pueden volver a ejecutar; este complemento no tiene interfaz, así que las imágenes son gráficos generados que solo llevan tokens de superficie de comandos.
 

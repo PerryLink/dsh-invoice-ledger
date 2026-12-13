@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="dsh-invoice-ledger बैनर: दाईं ओर पाँच पंक्तियों की चालान बही, जिसमें पंक्ति 1-2 एक ही चालान कुंजी साझा करती हैं, पंक्ति 3 का कुल 300.00 राशि + कर (226.00) से मेल नहीं खाता, और पंक्ति 5 की तारीख 2026-10-20 जाँच दिवस 2026-10-15 के बाद है; नीचे 3 अंतर, 12 लागू / 14 अनुपयोगी नियम और तीन-शीट वर्कबुक, डेटा samples/quickstart से">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png" width="100%" alt="dsh-invoice-ledger का वास्तविक टूल-परिणाम कार्ड: DeepSeek Harness Web UI में invoice_ledger कॉल खुला हुआ, उसके इनपुट आर्ग्युमेंट और टूल की वास्तविक आउटपुट रिपोर्ट">
+
+<sub>वास्तविक स्क्रीनशॉट (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): <code>invoice_ledger</code> टूल-परिणाम का Web UI रेंडर — इनपुट में बही फ़ाइल का पाथ, जाँच दिवस <code>2026-10-15</code> और विसंगति-वर्कबुक का पाथ, और आउटपुट में टूल द्वारा वास्तविक रूप से लौटाई गई Markdown जाँच रिपोर्ट (5 बही पंक्तियाँ, 3 त्रुटियाँ, 12 लागू / 14 अनुपयोगी नियम)। सत्र वास्तविक टूल-आउटपुट से बनाए fixture से लोड हुआ, कोई mockup नहीं।</sub>
 
 # dsh-invoice-ledger
+
+वर्तमान संस्करण `0.1.14`।
 
 **बही को खाते में डालने से पहले हर पंक्ति जाँचें — हर अंतर पंक्ति दिखाता है और अपना आधार देता है।**
 
@@ -307,6 +308,8 @@ node ../scripts/sync-shared.mjs dsh-invoice-ledger   # साझा किट �
 | `rules/evidence/clauses.md` | धारा-सत्यापन रिकॉर्ड |
 | `tests/` | vitest: नियम व्यवहार और सीमा अर्थशास्त्र |
 | `samples/quickstart/` | एक आदेश में शुरुआती नमूना |
+
+README का hero अब **वास्तविक टूल-परिणाम स्क्रीनशॉट** है, `docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png`: शामिल `samples/quickstart` नमूने पर टूल का वास्तविक आउटपुट `make-session.mjs` से होस्ट द्वारा सत्यापित v4 सत्र fixture बनाया गया, अलग `DSH_HOME` में DSH v0.3.0-rc.1 Web UI ने उसे रेंडर किया और Playwright से स्क्रीनशॉट लिया गया (2026-12-13; कैप्चर पाइपलाइन: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md))। पुराने प्रोग्रामेटिक hero, फ़्लो डायग्राम और डेमो चित्र बाहरी लिंक के लिए `docs/assets/` में बने रहते हैं।
 
 नियम पैक डेटा है, कोड नहीं: `rules/*.yaml` बदलकर TypeScript छुए बिना नियम-सेट बदलें, और पैक लोड के समय जाँचा जाता है, विश्वास नहीं किया जाता। README चित्र [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) से क्रमादेशित रूप से बनते हैं (हीरो बैनर के लिए Pillow, संरचना चित्र के लिए हाथ से लिखा SVG) और दोबारा चलाए जा सकते हैं; इस प्लगइन में UI नहीं है, इसलिए चित्र क्रमादेशित ग्राफ़िक्स हैं जिनमें केवल कमांड-सतह टोकन हैं।
 

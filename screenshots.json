@@ -12,5 +12,37 @@
     "alt": "Animated dsh-invoice-ledger terminal session",
     "caption": "Illustrative mockup: The same `pnpm test` run — 22/22 tests passed — assembled line by line.",
     "illustrative": true
+  },
+  {
+    "path": "docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png",
+    "kind": "tool-result-card",
+    "alt": "dsh-invoice-ledger real tool-result card: the invoice_ledger call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output report",
+    "caption": "Real screenshot: the DSH v0.3.0-rc.1 Web UI rendering the invoice_ledger tool result from a fixture session built with the plugin's real output on the shipped five-row ledger (check day 2026-10-15): 3 errors — INV-002 future invoice date, INV-003 total 300.00 vs amount+tax 226.00, INV-005 duplicate registration — plus 14 rules not executed in this version, as the tool's genuine Markdown report. Not a mockup.",
+    "real": true,
+    "dsh_version": "dsh-v0.3.0-rc.1",
+    "captured_at": "2026-12-13T12:33:25.849Z",
+    "viewport": "1440x900",
+    "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-j/toolview-invoice-ledger-20261213/session.v4.jsonl",
+    "session_id": "toolview-invoice-ledger-20261213",
+    "generation_command": "DSH_HOME=<isolated> dsh web --no-open --port <p>  # then node fixtures-j/scripts/capture-real-j.mjs <token-url-file> fixtures-j/plan-invoice-ledger.json",
+    "selectors": {
+      "tool_card": "[data-tool=\"invoice_ledger\"]",
+      "card_state_ok": "[data-tool=\"invoice_ledger\"][data-state=\"ok\"]",
+      "expand_turn_process": "button[data-turn-process]",
+      "expand_tool_group": "button[data-process-activity=\"tools\"]",
+      "expand_card": "[data-tool=\"invoice_ledger\"] [data-disclosure-row]"
+    },
+    "assertions": [
+      "the fixture session declares exactly 1 tool call; the capture targets its single [data-tool=\"invoice_ledger\"] card",
+      "card data-state == \"ok\" (data-variant \"others\")",
+      "card innerText contains \"invoice_ledger\" and the absolute ledger path",
+      "input section shows the real arguments {\"file\": \"…/samples/quickstart/input/invoices.csv\", \"today\": \"2026-10-15\", \"outFile\": \"…/invoice-anomalies.xlsx\"}",
+      "output section is the tool's real render() Markdown report, starting with \"# 发票台账核对\"",
+      "output contains \"结果统计：错误 3 · 提示 0 · 参考 0 · 台账 5 行\" and \"已执行规则：12 条 · 未执行 14 条\"",
+      "output contains the three real error findings INV-002 (第 5 行开票日期晚于今天), INV-003 (第 3 行 total 与 amount + tax 相差 74.00) and INV-005 (第 2 行同一张票重复登记 2 次)",
+      "zero page errors; viewport 1440x900; PNG ≤ 400 KB"
+    ],
+    "image_sha256": "336e759a2d9d779973b82ec67efa05a7ae8258edb25e2848cd1e435d33c8a955",
+    "image_bytes": 115884
   }
 ]

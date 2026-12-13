@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-en-light.webp" width="100%" alt="dsh-invoice-ledger banner: a five-row invoice ledger on the right, where rows 1-2 share one invoice key, row 3 has a total of 300.00 that does not equal amount plus tax (226.00), and row 5 is dated 2026-10-20, after the 2026-10-15 check day; below it 3 findings, 12 executed / 14 not executed rules and a three-sheet workbook, all from samples/quickstart">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png" width="100%" alt="dsh-invoice-ledger real tool-result card: the invoice_ledger call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output report">
+
+<sub>Real screenshot (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): the Web UI rendering of the <code>invoice_ledger</code> tool result — the ledger file path, the <code>2026-10-15</code> check day and the anomaly-workbook path as input, and the tool's genuine Markdown check report as output (5 ledger rows, 3 errors, 12 executed / 14 not executed rules). The session is a fixture built from the real tool output and loaded by the host, not a mockup.</sub>
 
 # dsh-invoice-ledger
 
-Current version `0.1.13`.
+Current version `0.1.14`.
 
 **Check the whole invoice ledger before it is booked — every difference points at a row and carries its basis.**
 
@@ -305,6 +304,8 @@ node ../scripts/sync-shared.mjs dsh-invoice-ledger   # refresh the shared kit
 | `rules/evidence/clauses.md` | Clause-verification record |
 | `tests/` | vitest: rule behaviour and boundary semantics |
 | `samples/quickstart/` | One-command quickstart sample |
+
+The README hero is now a **real tool-result-card screenshot**, `docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png`: the tool's genuine output on the shipped `samples/quickstart` sample was turned by `make-session.mjs` into a host-validated v4 session fixture, rendered by the DSH v0.3.0-rc.1 Web UI in an isolated `DSH_HOME`, and captured with Playwright (2026-12-13; capture pipeline: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). The generated older hero, flow and demo images stay in `docs/assets/` for external links.
 
 The rule pack is data, not code: edit `rules/*.yaml` to switch the rule set without touching TypeScript, and the pack is validated on load rather than trusted. README images are generated programmatically by [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) (Pillow for the hero banner, hand-written SVG for the structure diagram) and can be re-run safely; this plugin has no UI, so the images are generated graphics carrying command-surface tokens only.
 

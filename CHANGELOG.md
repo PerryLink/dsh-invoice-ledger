@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-13
+
+### Changed
+
+- Docs: the five-language README hero is now a **real tool-result-card screenshot** instead of an illustrative banner — `docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png`, captured with Playwright from the live DeepSeek Harness `dsh-v0.3.0-rc.1` Web UI rendering a fixture session whose tool result is this plugin's genuine `invoice_ledger` output on the shipped five-row ledger (`samples/quickstart/input/invoices.csv`, check day 2026-10-15): 3 errors — INV-002 future invoice date, INV-003 total/amount+tax mismatch of 74.00, INV-005 duplicate registration — with 12 executed / 14 not executed rules. `capture.json` and `screenshots.json` record the capture as `real: true` together with the session fixture, generation command, selectors, assertions and sha256. README version lines synced to 0.1.14 (the Spanish / Portuguese / Hindi READMEs gain their missing current-version line). Generated banner/flow/demo images stay in docs/assets. No code/API change.
+
 ## [0.1.13] - 2026-12-13
 
 ### Changed

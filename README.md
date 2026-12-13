@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-zh-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-hero-zh-light.webp" width="100%" alt="dsh-invoice-ledger 横幅：右侧是一份 5 行发票台账，第 1、2 行共用同一个发票键、第 3 行价税合计 300.00 与金额加税额 226.00 不符、第 5 行开票日期 2026-10-20 晚于基准日 2026-10-15；下方是 3 条差异、12 条执行 / 14 条未执行规则和三页工作簿，数据取自 samples/quickstart">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-invoice-ledger/main/docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png" width="100%" alt="dsh-invoice-ledger 真实工具结果卡片：DeepSeek Harness Web UI 中 invoice_ledger 工具调用展开后的输入参数与真实输出报告">
+
+<sub>真实截图（2026-12-13，DSH <code>dsh-v0.3.0-rc.1</code>）：Web UI 对 <code>invoice_ledger</code> 工具结果的真实渲染——输入为台账文件绝对路径、基准日 <code>2026-10-15</code> 与异常工作簿路径，输出为工具真实返回的 Markdown 核对报告（5 行台账、3 条错误、12 条已执行 / 14 条未执行规则）。会话由真实工具输出构造成 fixture，再交给宿主读取与渲染，非示意图。</sub>
 
 # dsh-invoice-ledger
 
-当前版本 `0.1.13`。
+当前版本 `0.1.14`。
 
 **在发票入账之前把台账逐行核完——每条差异都指到行、给出依据。**
 
@@ -301,6 +300,8 @@ node ../scripts/sync-shared.mjs dsh-invoice-ledger   # 刷新时代码共享套�
 | `rules/evidence/clauses.md` | 条款核验记录 |
 | `tests/` | vitest：规则行为与边界语义 |
 | `samples/quickstart/` | 一键试跑样例 |
+
+README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-invoice-ledger-tool-card-2026-12-13.png`：工具在 `samples/quickstart` 自带样例上的真实输出经 `make-session.mjs` 构造成宿主校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
 
 规则库是数据不是代码：改 `rules/*.yaml` 即切换规则集，无需动 TypeScript；规则库在加载期校验，而非被信任。README 配图由 [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) 程序化生成（Python + Pillow 生成 hero 横幅，手写 SVG 生成结构图），可重复执行；本插件无 UI，配图为程序化图形，图内仅命令面 token。
 
