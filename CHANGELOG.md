@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-15
+
+### Fixed
+
+- Audit follow-ups and release metadata refresh; DSH 0.3.x compatibility documentation alignment.
+
 ## [0.1.14] - 2026-12-13
 
 ### Changed
