@@ -37,6 +37,10 @@ export interface LedgerProfile {
   roundingTolerance: number
   lineTolerance: number
   internalSubmitDays: number
+  /** Document types whose buyer title may legitimately be a personal name. */
+  personalTitleAllowedDocTypes: string[]
+  /** Threshold above which a rule asks for extra review (in currency units). */
+  largeAmountThreshold: number
   sequence: { minRun: number; maxGap: number; windowDays: number; highVolumeSellers: string[] }
 }
 
@@ -122,14 +126,49 @@ export function normaliseDate(text: string): string {
   const iso = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/u.exec(trimmed)
   if (iso !== null) {
     const [, year = '', month = '', day = ''] = iso
-    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    const normalised = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    return isValidCalendarDate(normalised) ? normalised : trimmed
   }
   const compact = /^(\d{4})(\d{2})(\d{2})$/u.exec(trimmed)
   if (compact !== null) {
     const [, year = '', month = '', day = ''] = compact
-    return `${year}-${month}-${day}`
+    const normalised = `${year}-${month}-${day}`
+    return isValidCalendarDate(normalised) ? normalised : trimmed
   }
   return trimmed
+}
+
+/** True only for a real Gregorian calendar date in `YYYY-MM-DD` form. */
+function isValidCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value)
+  if (match === null) return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}
+
+const USCC_CHARSET = '0123456789ABCDEFGHJKLMNPQRTUWXY'
+const USCC_WEIGHTS = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28]
+/** GB 32100-2015 Unified Social Credit Code shape + mod-31 check character. */
+function usccCheck(raw: string): { valid: boolean; expected?: string } {
+  const value = raw.replace(/\s+/gu, '').toUpperCase()
+  if (value.length !== 18) return { valid: false }
+  for (const ch of value) if (!USCC_CHARSET.includes(ch)) return { valid: false }
+  let sum = 0
+  for (let i = 0; i < 17; i += 1) sum += USCC_CHARSET.indexOf(value[i]!) * USCC_WEIGHTS[i]!
+  const expected = USCC_CHARSET[(31 - (sum % 31)) % 31]!
+  return { valid: value[17] === expected, expected }
+}
+
+function severityValue(value: unknown): 'error' | 'warn' | 'info' | undefined {
+  return value === 'error' || value === 'warn' || value === 'info' ? value : undefined
+}
+
+/** A split flag is only a declaration when it is explicitly affirmative. */
+function splitFlag(raw: string): boolean {
+  return ['true', '1', 'yes', 'y', '是'].includes(raw.trim().toLowerCase())
 }
 
 /**
@@ -166,6 +205,10 @@ export function loadPack(yaml: string): LedgerPack {
     roundingTolerance: num(profileRaw.roundingTolerance, 0.02),
     lineTolerance: num(profileRaw.lineTolerance, 0.02),
     internalSubmitDays: num(profileRaw.internalSubmitDays, 90),
+    personalTitleAllowedDocTypes: Array.isArray(profileRaw.personalTitleAllowedDocTypes)
+      ? profileRaw.personalTitleAllowedDocTypes.map(String)
+      : [],
+    largeAmountThreshold: num(profileRaw.largeAmountThreshold, 1_000_000),
     sequence: {
       minRun: num(sequenceRaw.minRun, 3),
       maxGap: num(sequenceRaw.maxGap, 2),
@@ -274,12 +317,24 @@ function resolve(value: unknown, profile: LedgerProfile): unknown {
     roundingTolerance: profile.roundingTolerance,
     lineTolerance: profile.lineTolerance,
     companyStartDate: profile.companyStartDate,
+    personalTitleAllowedDocTypes: profile.personalTitleAllowedDocTypes,
+    largeAmountThreshold: profile.largeAmountThreshold,
     // No history-file entry point exists in this version; keep the template
     // resolved to an empty string so callers can tell "not configured" from
     // an unresolved `${...}` literal.
     historyFile: '',
   }
   if (path.length === 1) return table[path[0] ?? ''] ?? value
+  if (path[0] === 'sequence' && path.length === 2) {
+    const sequence: Record<string, unknown> = {
+      minRun: profile.sequence.minRun,
+      maxGap: profile.sequence.maxGap,
+      windowDays: profile.sequence.windowDays,
+      highVolumeSellers: profile.sequence.highVolumeSellers,
+    }
+    const key = path[1] ?? ''
+    if (Object.hasOwn(sequence, key)) return sequence[key]
+  }
   if (path[0] === 'company' && path.length === 2) {
     const company: Record<string, unknown> = {
       name: profile.companyName,
@@ -384,7 +439,9 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
       case 'moneyEquation': {
         const fields = Array.isArray(rule.check.fields) ? rule.check.fields.map(String) : []
         const target = String(rule.check.target ?? 'total')
-        const tolerance = minor(String(rule.check.roundingTolerance ?? rule.check.tolerance ?? 0.01)) ?? 2n
+        const tolerance = minor(String(rule.check.tolerance ?? 0.01)) ?? 1n
+        const roundingTolerance = minor(String(rule.check.roundingTolerance ?? rule.check.tolerance ?? 0.02)) ?? 2n
+        const sameSign = rule.check.sameSign === true
         if (fields.length !== 2) {
           unsupported.push({ id: rule.id, title: rule.title, kind: `${rule.check.kind}（只支持两数相加）` })
           continue
@@ -404,10 +461,23 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
           }
           const delta = sum - (left + right)
           const magnitude = delta < 0n ? -delta : delta
+          if (sameSign && ((left < 0n && right > 0n) || (left > 0n && right < 0n))) {
+            push(
+              rule,
+              index + 1,
+              cell(row, 'invoiceNumber'),
+              `${fields.join(' 与 ')} 的符号相反，不能按简单加法核对`,
+              `${money(left)} / ${money(right)}`,
+              '同类符号',
+              '核对金额与税额的符号；红字发票或冲销行需单独处理',
+            )
+            return
+          }
           if (magnitude > tolerance) {
             // A difference that a known special-case remark explains is downgraded,
             // not hidden: the reader still sees it and can decide.
             const downgraded = remarkDowngrades(cell(row, 'remark'), downgrades)
+            const infoBand = !downgraded && magnitude <= roundingTolerance
             push(
               rule,
               index + 1,
@@ -418,7 +488,7 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
               downgraded
                 ? '备注命中差额征税/通行费/成品油等特殊情形，本条降级为提示，请人工确认'
                 : '核对票面；差额征税、通行费、成品油等情形可能不适用该等式',
-              downgraded ? 'warn' : undefined,
+              downgraded ? 'warn' : infoBand ? 'info' : undefined,
             )
           }
         })
@@ -429,6 +499,10 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
       case 'duplicateAcross': {
         const against = Array.isArray(rule.check.against) ? rule.check.against.map(String) : []
         const formNoField = String(rule.check.formNoField ?? 'formNo')
+        const splitField = String(rule.check.splitField ?? '')
+        const splitAmountField = String(rule.check.splitAmountField ?? '')
+        const allowExplicitSplit = rule.check.allowExplicitSplit === true
+        const overSplitSeverity = severityValue(rule.check.overSplitSeverity) ?? 'error'
         const seen = new Map<string, number[]>()
         rows.forEach((row, index) => {
           const key = numberKey(row)
@@ -462,6 +536,42 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
           // spans reimbursement forms; the same form listing a ticket twice is a
           // bookkeeping duplicate, which uniqueInvoice already covers.
           if (against.includes('forms') && !sameForm) {
+            // An explicit split is legal when every row in the group says split=true
+            // and the declared split amounts do not exceed the invoice total. If the
+            // amounts cannot be reconciled, the group stays a duplicate finding.
+            if (splitField !== '' && allowExplicitSplit && rowList.every((rowNumber) => splitFlag(cell(rows[rowNumber - 1], splitField)))) {
+              const splitAmounts = rowList.map((rowNumber) => minor(cell(rows[rowNumber - 1], splitAmountField)))
+              const total = minor(cell(rows[rowList[0]! - 1], 'total'))
+              if (splitAmountField === '' || splitAmounts.some((amount) => amount === undefined) || total === undefined) {
+                push(
+                  rule,
+                  rowList[1] ?? 0,
+                  number,
+                  `显式拆分报销缺少可核对的拆分金额或价税合计（第 ${rowList.join('、')} 行）`,
+                  'split=true 但 splitAmount/total 无法解析',
+                  '每行提供拆分金额，且发票含价税合计',
+                  '补齐 splitAmount 与 total 后再核对；否则按重复报销处理',
+                  overSplitSeverity,
+                )
+                continue
+              }
+              const totalMinor: bigint = total
+              const splitSum = splitAmounts.reduce<bigint>((sum, amount) => sum + (amount ?? 0n), 0n)
+              if (splitSum > totalMinor) {
+                push(
+                  rule,
+                  rowList[1] ?? 0,
+                  number,
+                  `显式拆分累计金额 ${money(splitSum)} 超过价税合计 ${money(totalMinor)}（第 ${rowList.join('、')} 行）`,
+                  money(splitSum),
+                  `≤ ${money(totalMinor)}`,
+                  '核对拆分金额；累计不得超过价税合计',
+                  overSplitSeverity,
+                )
+                continue
+              }
+              continue
+            }
             push(
               rule,
               rowList[1] ?? 0,
@@ -576,19 +686,44 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
         const nameField = String(rule.check.buyerNameField ?? rule.check.sellerNameField ?? '')
         const taxField = String(rule.check.buyerTaxIdField ?? rule.check.sellerTaxIdField ?? '')
         const requireName = rule.check.requireName === true
+        const nameOnlySeverity = severityValue(rule.check.nameOnlySeverity)
+        const missingTaxIdSeverity = severityValue(rule.check.missingTaxIdSeverity)
+        const missingTaxDocTypes = new Set(
+          (Array.isArray(rule.check.allowMissingTaxIdDocTypes) ? rule.check.allowMissingTaxIdDocTypes : []).map(String),
+        )
+        const allowAgentTaxBureau = rule.check.allowAgentTaxBureau === true
+        const validateUsccChecksum = rule.check.validateUsccChecksum === true
+        // Which seller names are expected to carry a USCC is policy, not a fact:
+        // default to CJK names, and let the rule set `usccNamePattern` (e.g. `.*`)
+        // when the ledger also wants checksum validation for foreign-named sellers.
+        const usccNamePattern = typeof rule.check.usccNamePattern === 'string' ? rule.check.usccNamePattern : '[\\u4e00-\\u9fff]'
+        let usccNameTest: (value: string) => boolean
+        try {
+          const pattern = new RegExp(usccNamePattern, 'u')
+          usccNameTest = (value) => pattern.test(value)
+        } catch {
+          unsupported.push({ id: rule.id, title: rule.title, kind: `${rule.check.kind}（usccNamePattern 不是合法正则）` })
+          continue
+        }
         const masterName = String(resolve(rule.check.masterName, profile) ?? profile.companyName)
         const masterTax = String(resolve(rule.check.masterTaxId, profile) ?? profile.companyTaxId)
-        const aliases = Array.isArray(rule.check.aliases) ? rule.check.aliases.map(String) : profile.aliases
-        const entities = Array.isArray(rule.check.entities)
-          ? rule.check.entities.map((raw) => {
+        const resolvedAliases = resolve(rule.check.aliases, profile)
+        const aliases = Array.isArray(resolvedAliases) ? resolvedAliases.map(String) : profile.aliases
+        const resolvedEntities = resolve(rule.check.entities, profile)
+        const entities = Array.isArray(resolvedEntities)
+          ? resolvedEntities.map((raw) => {
               const entry = raw as Record<string, unknown>
               return { name: String(entry.name ?? ''), taxId: String(entry.taxId ?? '') }
             })
           : profile.entities
         const allowedNames = new Set([masterName, ...aliases, ...entities.map((entity) => entity.name)])
         const allowedTax = new Set([masterTax, ...entities.map((entity) => entity.taxId)].filter((id) => id !== ''))
+        const resolvedAllowedDocTypes = resolve(rule.check.personalTitleAllowedDocTypes, profile)
         const allowedDocTypes = new Set(
-          (Array.isArray(rule.check.personalTitleAllowedDocTypes) ? rule.check.personalTitleAllowedDocTypes : []).map(String),
+          (Array.isArray(resolvedAllowedDocTypes)
+            ? resolvedAllowedDocTypes
+            : profile.personalTitleAllowedDocTypes
+          ).map(String),
         )
         if (nameField === '') {
           unsupported.push({ id: rule.id, title: rule.title, kind: `${rule.check.kind}（未指定名称字段：${partyFields.join(',')}）` })
@@ -601,17 +736,75 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
           if (!buyerSide) {
             // The seller is the other party in this ledger, so it is never
             // "this company": comparing its name or tax id with our own master
-            // data flags every real invoice. Check that the field is filled
-            // when the pack asks for it; format and checksum validation stay
-            // with the rule pack (INV-010 declares them).
+            // data flags every real invoice. INV-010 instead checks presence,
+            // agent-bureau / small-ticket exemptions and the USCC check digit.
             if (requireName && name === '' && table.columns.includes(nameField)) {
               push(rule, index + 1, cell(row, 'invoiceNumber'), `${nameField} 为空`, '(空)', '销方名称（非空）', '补齐销方名称后再核对')
+            }
+            const agentBureau = allowAgentTaxBureau && /税务局|税务分局|代开/u.test(name)
+            if (taxField !== '' && table.columns.includes(taxField) && !agentBureau) {
+              if (taxId === '') {
+                if (!missingTaxDocTypes.has(docType)) {
+                  push(
+                    rule,
+                    index + 1,
+                    cell(row, 'invoiceNumber'),
+                    `${taxField} 为空`,
+                    '(空)',
+                    '销方税号（非空）',
+                    '补齐销方税号；定额/出租车等票种可按规则豁免',
+                  )
+                }
+              } else if (validateUsccChecksum && usccNameTest(name)) {
+                // Chinese-named sellers are expected to carry a USCC. Foreign
+                // sellers may use another tax-id format; the pack explicitly
+                // does not force the USCC checksum on them.
+                const check = usccCheck(taxId)
+                if (!check.valid) {
+                  push(
+                    rule,
+                    index + 1,
+                    cell(row, 'invoiceNumber'),
+                    `${taxField} 不是合法的 18 位统一社会信用代码`,
+                    taxId,
+                    check.expected === undefined ? '18 位 USCC' : `校验位为 ${check.expected}`,
+                    '核对销方税号；如为境外供应商请人工确认',
+                  )
+                }
+              }
             }
             return
           }
           if (allowedDocTypes.has(docType)) return
           if (name !== '' && !allowedNames.has(name)) {
+            const taxConsistent = taxField !== '' && taxId !== '' && allowedTax.has(taxId)
+            if (taxConsistent && nameOnlySeverity !== undefined) {
+              push(
+                rule,
+                index + 1,
+                cell(row, 'invoiceNumber'),
+                `${nameField} 与本公司名称不一致，但税号一致（可能更名）`,
+                name,
+                masterName,
+                '核对抬头；如为公司更名请保留更名证明',
+                nameOnlySeverity,
+              )
+              return
+            }
             push(rule, index + 1, cell(row, 'invoiceNumber'), `${nameField} 不是本公司`, name, masterName, '核对抬头；个人抬头的火车票/机票等按票种白名单放行')
+            return
+          }
+          if (taxField !== '' && table.columns.includes(taxField) && taxId === '' && missingTaxIdSeverity !== undefined) {
+            push(
+              rule,
+              index + 1,
+              cell(row, 'invoiceNumber'),
+              `${taxField} 为空`,
+              '(空)',
+              '本公司税号（非空）',
+              '补齐购方税号；个人抬头请使用允许的票种或确认豁免',
+              missingTaxIdSeverity,
+            )
             return
           }
           if (taxField !== '' && taxId !== '' && allowedTax.size > 0 && !allowedTax.has(taxId)) {
@@ -624,9 +817,17 @@ export function check(pack: LedgerPack, table: TableJson, today: string): Ledger
       case 'partyCompare': {
         const leftField = String(rule.check.leftField ?? '')
         const rightField = String(rule.check.rightField ?? '')
-        const relation = String(rule.check.relation ?? 'equal')
+        const rawRelation = String(rule.check.relation ?? 'equal')
+        const relation =
+          rawRelation === 'notEqual' || rawRelation === 'not_equal' || rawRelation === 'ne'
+            ? 'differ'
+            : rawRelation
         if (leftField === '' || rightField === '') {
           unsupported.push({ id: rule.id, title: rule.title, kind: `${rule.check.kind}（缺少字段）` })
+          continue
+        }
+        if (relation !== 'equal' && relation !== 'differ') {
+          unsupported.push({ id: rule.id, title: rule.title, kind: `${rule.check.kind}（不支持的 relation：${relation}）` })
           continue
         }
         rows.forEach((row, index) => {

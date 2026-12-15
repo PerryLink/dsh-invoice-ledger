@@ -17,10 +17,10 @@
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.1--0%20%3C0.4.0--0%20%7C%7C%20%3E%3D0.2.3--0%20%3C0.4.0--0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-invoice-ledger?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-invoice-ledger)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-invoice-ledger/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-invoice-ledger/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#兼容性)
+[![Node](https://img.shields.io/badge/node-%5E22.19.0%20%7C%7C%20%3E%3D24.0.0-339933?style=flat-square&labelColor=2B3245)](#兼容性)
 
 [![Stars](https://img.shields.io/github/stars/PerryLink/dsh-invoice-ledger?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-invoice-ledger/stargazers)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-invoice-ledger?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-invoice-ledger)
@@ -110,7 +110,7 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 
 - **判重按发票键，不按金额** —— 数电票的 20 位号码、纸票的代码 + 号码都按字符串比较；同一张发票在本次台账内、跨报销单重复都会报出，金额写错也逃不掉。
 - **价税勾稽** —— 价税合计应在容差内等于金额加税额（随包规则库的容差是 0.02）；超出容差报 `error`，备注命中差额征税、通行费、成品油等特殊情形时降级为 `warn`，而不是隐藏。
-- **抬头与主体** —— 购方名称、税号与本公司（含别名与已登记分支机构）比对；销方是交易对方，只检查名称是否填写，不拿销方与本公司比较；个人抬头按票种白名单放行。
+- **抬头与主体** —— 购方名称、税号与本公司（含别名与已登记分支机构）比对；销方是交易对方，不与本公司比对；检查名称、税号是否填写，并对中文名称的销方做 USCC 校验位检查（税务机关代开、定额/出租车等票种豁免）；规则可用 `usccNamePattern` 调整哪些销方名称要求 USCC，默认仅中文名称（`[\u4e00-\u9fff]`），境外名称默认跳过校验；个人抬头按票种白名单放行。
 - **日期与期间** —— 日期必须可解析、不在未来、不早于公司成立日，并落在所属期内；跨年、晚于合同、超过内部申报期限分别提示。
 - **模板占位符** —— 扫描购方、销方、发票号码与备注中的模板文字；模式已加锚点，真实的 20 位数电票号码不会被误报。
 - **未执行规则单列** —— 规则库 26 条中，这一版执行 12 条、实现 8 类检查；其余 14 条按规则 id 与检查类型列出。**未执行不等于通过。**
@@ -198,7 +198,7 @@ profile patch 覆盖示例：
 <details>
 <summary>安装时被判版本不兼容，怎么办？</summary>
 
-本包面向 DSH `>=0.2.1-0 <0.3.0`、Node `^22.19.0 || >=24.0.0`；`@deepseek-ai/dsh-tools` 的 peer 范围是 `>=0.1.2-rc.1 <0.2.0 || >=0.2.0-0 <0.3.0`。运行时在其之外时，按宿主提示显式豁免，不要强装旧核心。
+本包面向 DSH `>=0.2.1-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`、Node `^22.19.0 || >=24.0.0`；`@deepseek-ai/dsh-tools` 的 peer 范围是 `>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0`。运行时在其之外时，按宿主提示显式豁免，不要强装旧核心。
 
 </details>
 
@@ -253,7 +253,7 @@ profile patch 覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | `>=0.2.1-0 <0.3.0`（`package.json#engines.dsh`）；`@deepseek-ai/dsh-tools` 的 peer 范围为 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0` |
+| Harness | `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`（`package.json#engines.dsh`）；`@deepseek-ai/dsh-tools` 的 peer 范围为 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 任何 DSH 可运行处（纯 ESM；无原生代码、无联网、不调用模型） |
 | 输入 | `.xlsx` / `.xlsm` / `.csv` 台账，一行一张发票 |
@@ -261,7 +261,7 @@ profile patch 覆盖示例：
 ## 故障排查
 
 - **插件装上了但工具不出现。** 确认 `main` 指向 `lib/index.mjs` 且 `pnpm run build` 已生成它；`main` 写错会让加载器静默跳过该条目。
-- **`dsh plugin add` 以不兼容为由拒绝。** peer 范围覆盖 `0.1.x` 与 `0.2.x`；若运行时在其之外，可显式豁免，不要强装旧核心。
+- **`dsh plugin add` 以不兼容为由拒绝。** peer 范围覆盖 `0.1.x`、`0.2.x` 与 `0.3.x`（`0.4` 被上界拒绝）；若运行时在其之外，可显式豁免，不要强装旧核心。
 - **某条规则没跑。** 读返回里的 `unsupported[]` 或报告里的「未执行规则」；未执行不等于通过。
 - **某条差异说「本次未取得」条款原文。** 规则库有引用门槛：不编条文；摘录做不到逐字时就如实写明，并把规则封顶在 `warn` / `info`。这是核对缺口，不是合规证明。
 - **结果全是 `warn` / `info`。** 设计如此：本插件不做法律、税务或安全定性，只列差异与缺口，由人决定怎么处理。

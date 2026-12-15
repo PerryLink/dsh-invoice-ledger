@@ -17,10 +17,10 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.1--0%20%3C0.4.0--0%20%7C%7C%20%3E%3D0.2.3--0%20%3C0.4.0--0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
 [![npm](https://img.shields.io/npm/v/dsh-invoice-ledger?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-invoice-ledger)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-invoice-ledger/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-invoice-ledger/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibility)
+[![Node](https://img.shields.io/badge/node-%5E22.19.0%20%7C%7C%20%3E%3D24.0.0-339933?style=flat-square&labelColor=2B3245)](#compatibility)
 
 [![Stars](https://img.shields.io/github/stars/PerryLink/dsh-invoice-ledger?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-invoice-ledger/stargazers)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-invoice-ledger?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-invoice-ledger)
@@ -108,7 +108,7 @@ The plugin registers the `invoice_ledger` tool: it reads one ledger (`.xlsx` / `
 
 - **Duplicates keyed on the invoice, never on the amount** — the 20-digit number of a fully digitalized e-invoice and the code + number of a paper invoice are both compared as strings; the same invoice repeated within the batch or across reimbursement forms is reported even when the amount was mistyped.
 - **Tax arithmetic** — the total must equal amount plus tax within tolerance (the shipped pack uses 0.02); beyond that it is an `error`, and a difference explained by a recognised special case in the remark (differential taxation, tolls, refined oil) is downgraded to `warn`, not hidden.
-- **Buyer and counterparty** — buyer name and tax id are compared with this company, its aliases and registered branches; the seller is the counterparty, so only its name being filled is checked, never compared with our own master data; personal-title invoices are allowed by document-type whitelist.
+- **Buyer and counterparty** — buyer name and tax id are compared with this company, its aliases and registered branches; the seller is the counterparty, so it is never compared with our own master data; its name and tax id must be present, and a Chinese-named seller’s USCC checksum is verified (agent tax bureaus and small-ticket types are exempt); the rule can set `usccNamePattern` to choose which seller names require USCC validation — default CJK names (`[\u4e00-\u9fff]`), foreign names skip by default; personal-title invoices are allowed by document-type whitelist.
 - **Dates and period** — the issue date must parse, not be in the future, not precede the company start date, and fall inside the period; cross-period, before-contract and past-internal-deadline cases are reported separately.
 - **Template placeholders** — buyer, seller, invoice-number and remark cells are scanned for template text; the patterns are anchored, so a real 20-digit e-invoice number is not misreported.
 - **Unexecuted rules are listed** — of the pack's 26 rules this version executes 12 and implements 8 check kinds; the other 14 are listed by rule id and check kind. **Not executed is not passed.**
@@ -196,7 +196,7 @@ Check that `main` resolves to `lib/index.mjs` and that `pnpm run build` produced
 <details>
 <summary>Installation rejects the package as incompatible — what now?</summary>
 
-This package targets DSH `>=0.2.1-0 <0.3.0` and Node `^22.19.0 || >=24.0.0`; the `@deepseek-ai/dsh-tools` peer range is `>=0.1.2-rc.1 <0.2.0 || >=0.2.0-0 <0.3.0`. If your runtime sits outside it, grant the explicit exemption the host offers instead of force-installing an older core.
+This package targets DSH `>=0.2.1-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0` and Node `^22.19.0 || >=24.0.0`; the `@deepseek-ai/dsh-tools` peer range is `>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0`. If your runtime sits outside it, grant the explicit exemption the host offers instead of force-installing an older core.
 
 </details>
 
@@ -257,7 +257,7 @@ One defect in the shipped pack is worth recording: its placeholder patterns incl
 
 | Surface | Status |
 |---|---|
-| Harness | `>=0.2.1-0 <0.3.0` (`package.json#engines.dsh`); `@deepseek-ai/dsh-tools` peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0` |
+| Harness | `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` (`package.json#engines.dsh`); `@deepseek-ai/dsh-tools` peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Platforms | Anywhere DSH runs (plain ESM; no native code, no network, no model call) |
 | Input | `.xlsx` / `.xlsm` / `.csv` ledger, one invoice per row |
@@ -265,7 +265,7 @@ One defect in the shipped pack is worth recording: its placeholder patterns incl
 ## Troubleshooting
 
 - **The plugin installs but the tool never appears.** Check that `main` resolves to `lib/index.mjs` and that `pnpm run build` produced it; a wrong `main` makes the loader skip the entry silently.
-- **`dsh plugin add` refuses the package as incompatible.** The peer range covers `0.1.x` and `0.2.x`; if your runtime sits outside it, grant the explicit exemption instead of force-installing an older core.
+- **`dsh plugin add` refuses the package as incompatible.** The peer range covers `0.1.x`, `0.2.x` and `0.3.x` (0.4 is rejected by the upper bound); if your runtime sits outside it, grant the explicit exemption instead of force-installing an older core.
 - **A rule did not run.** Read `unsupported[]` in the result or the unexecuted-rules sheet in the report; not executed is not passed.
 - **A finding says the clause text was not obtained.** The pack has a citation gate: it never invents clause text, says so in `excerpt`, and caps the rule at `warn` / `info`. Treat that as a verification gap, not as proof of compliance.
 - **Everything is `warn` / `info`.** By design: the plugin makes no legal, tax or safety determination; it lists differences and gaps for a human to decide.

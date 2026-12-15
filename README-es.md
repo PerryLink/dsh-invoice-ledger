@@ -17,10 +17,10 @@ Complemento de comprobación de libros de facturas para DeepSeek Harness, pensad
 [Instalación](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
+[![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.1--0%20%3C0.4.0--0%20%7C%7C%20%3E%3D0.2.3--0%20%3C0.4.0--0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
 [![npm](https://img.shields.io/npm/v/dsh-invoice-ledger?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-invoice-ledger)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-invoice-ledger/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-invoice-ledger/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibilidad)
+[![Node](https://img.shields.io/badge/node-%5E22.19.0%20%7C%7C%20%3E%3D24.0.0-339933?style=flat-square&labelColor=2B3245)](#compatibilidad)
 
 [![Stars](https://img.shields.io/github/stars/PerryLink/dsh-invoice-ledger?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-invoice-ledger/stargazers)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-invoice-ledger?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-invoice-ledger)
@@ -112,7 +112,7 @@ El complemento registra la herramienta `invoice_ledger`: lee un libro (`.xlsx` /
 
 - **Duplicados por clave de factura, nunca por importe** — el número de 20 dígitos de la factura totalmente digitalizada y el código + número de la factura en papel se comparan como texto; la misma factura repetida dentro del lote o entre hojas de reembolso se informa aunque el importe esté mal escrito.
 - **Aritmética de base e impuesto** — el total debe ser igual a la base más el impuesto dentro de la tolerancia (el paquete incluido usa 0,02); por encima es `error`, y una diferencia explicada por un caso especial reconocido en la observación (tributación por diferencia, peajes, combustible) se **degrada a `warn`, no se oculta**.
-- **Comprador y contraparte** — el nombre y el NIF del comprador se comparan con esta empresa, sus alias y sus sucursales registradas; el vendedor es la contraparte, así que solo se comprueba que su nombre esté relleno, nunca se compara con nuestros datos maestros; las facturas con titular personal se permiten según una lista blanca de tipos de documento.
+- **Comprador y contraparte** — el nombre y el NIF del comprador se comparan con esta empresa, sus alias y sus sucursales registradas; el vendedor es la contraparte, así que nunca se compara con nuestros datos maestros; se comprueban nombre y NIF, y para vendedores con nombre chino se valida el dígito de control USCC (se eximen las agencias tributarias y los tipos de ticket pequeño); las facturas con titular personal se permiten según una lista blanca de tipos de documento.
 - **Fechas y periodo** — la fecha de emisión debe poder interpretarse, no estar en el futuro, no ser anterior a la fecha de constitución y caer dentro del periodo; los casos de cambio de periodo, anteriores al contrato y fuera del plazo interno se informan por separado.
 - **Plantillas** — se escanean las celdas de comprador, vendedor, número de factura y observación en busca de texto de plantilla; los patrones están anclados, así que un número real de 20 dígitos no se marca por error.
 - **Reglas no ejecutadas a la vista** — de las 26 reglas del paquete, esta versión ejecuta 12 e implementa 8 tipos de comprobación; las otras 14 se listan por id y tipo. **No ejecutada no es aprobada.**
@@ -200,7 +200,7 @@ Comprueba que `main` apunta a `lib/index.mjs` y que `pnpm run build` lo ha gener
 <details>
 <summary>La instalación rechaza el paquete por incompatibilidad: ¿qué hago?</summary>
 
-Este paquete apunta a DSH `>=0.2.1-0 <0.3.0` y Node `^22.19.0 || >=24.0.0`; el rango peer de `@deepseek-ai/dsh-tools` es `>=0.1.2-rc.1 <0.2.0 || >=0.2.0-0 <0.3.0`. Si tu runtime queda fuera, concede la exención explícita que ofrece el host en vez de forzar un núcleo antiguo.
+Este paquete apunta a DSH `>=0.2.1-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0` y Node `^22.19.0 || >=24.0.0`; el rango peer de `@deepseek-ai/dsh-tools` es `>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0`. Si tu runtime queda fuera, concede la exención explícita que ofrece el host en vez de forzar un núcleo antiguo.
 
 </details>
 
@@ -261,7 +261,7 @@ Vale la pena registrar un defecto del paquete publicado: sus patrones de plantil
 
 | Superficie | Estado |
 |---|---|
-| Harness | `>=0.2.1-0 <0.3.0` (`package.json#engines.dsh`); rango peer de `@deepseek-ai/dsh-tools` `>=0.1.2-rc.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0` |
+| Harness | `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` (`package.json#engines.dsh`); rango peer de `@deepseek-ai/dsh-tools` `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Donde corra DSH (ESM puro; sin código nativo, sin red, sin llamadas al modelo) |
 | Entrada | Libro `.xlsx` / `.xlsm` / `.csv`, una factura por fila |
@@ -269,7 +269,7 @@ Vale la pena registrar un defecto del paquete publicado: sus patrones de plantil
 ## Solución de problemas
 
 - **El complemento se instala pero la herramienta no aparece.** Comprueba que `main` apunta a `lib/index.mjs` y que `pnpm run build` lo ha generado; un `main` erróneo hace que el cargador omita la entrada en silencio.
-- **`dsh plugin add` rechaza el paquete por incompatibilidad.** El rango peer cubre `0.1.x` y `0.2.x`; si tu runtime queda fuera, concede la exención explícita en vez de forzar un núcleo antiguo.
+- **`dsh plugin add` rechaza el paquete por incompatibilidad.** El rango peer cubre `0.1.x`, `0.2.x` y `0.3.x` (`0.4` queda rechazado por el límite superior); si tu runtime queda fuera, concede la exención explícita en vez de forzar un núcleo antiguo.
 - **Una regla no se ejecutó.** Lee `unsupported[]` en el resultado o la hoja de reglas no ejecutadas del informe; no ejecutada no es aprobada.
 - **Un hallazgo dice que no se obtuvo el texto de la cláusula.** El paquete tiene una puerta de citación: no inventa texto, lo dice en `excerpt` y limita la regla a `warn` / `info`. Trátalo como una laguna de verificación, no como prueba de cumplimiento.
 - **Todo sale como `warn` / `info`.** Es por diseño: el complemento no dictamina cuestiones legales, fiscales o de seguridad; lista diferencias y lagunas para que una persona decida.

@@ -67,6 +67,7 @@ describe('rule pack', () => {
     expect(pack.rules.length).toBe(26)
     expect(pack.profile.companyName).toContain('示例')
     expect(pack.profile.roundingTolerance).toBeGreaterThan(0)
+    expect(pack.profile.personalTitleAllowedDocTypes).toContain('train')
   })
 
   it('every rule carries a basis with a document and an excerpt', () => {
@@ -112,6 +113,25 @@ describe('checks', () => {
     expect(result.findings.some((item) => item.message.includes('相差'))).toBe(false)
   })
 
+  it('reports the 0.01-0.02 rounding band at info severity', () => {
+    const ledger = table([
+      { invoiceNumber: '26141200000000000017', invoiceCode: '', amount: '100.00', tax: '13.00', total: '113.02', buyerName: '示例科技有限公司' },
+    ])
+    const result = check(pack, ledger, TODAY)
+    const finding = result.findings.find((item) => item.ruleId === 'INV-003' && item.message.includes('相差'))
+    expect(finding?.severities).toBe('info')
+  })
+
+  it('flags opposite-sign amount and tax when sameSign is configured', () => {
+    const ledger = table([
+      { invoiceNumber: '26141200000000000018', invoiceCode: '', amount: '100.00', tax: '-13.00', total: '87.00', buyerName: '示例科技有限公司' },
+    ])
+    const result = check(pack, ledger, TODAY)
+    expect(
+      result.findings.some((item) => item.ruleId === 'INV-003' && item.message.includes('符号相反')),
+    ).toBe(true)
+  })
+
   it('flags a buyer that is not the company', () => {
     const ledger = table([
       { invoiceNumber: '26141200000000000004', invoiceCode: '', amount: '10', tax: '0', total: '10', buyerName: '别的公司' },
@@ -126,6 +146,46 @@ describe('checks', () => {
     ])
     const result = check(pack, ledger, TODAY)
     expect(result.findings.some((item) => item.message.includes('不是本公司'))).toBe(false)
+  })
+
+  it('resolves the personal-title whitelist from the profile', () => {
+    const ledger = table([
+      {
+        invoiceNumber: '26141200000000000015',
+        invoiceCode: '',
+        docType: 'train',
+        issueDate: '2026-10-01',
+        amount: '10',
+        tax: '0',
+        total: '10',
+        buyerName: '张三',
+      },
+    ])
+    const result = check(pack, ledger, TODAY)
+    expect(result.findings.filter((item) => item.ruleId === 'INV-009')).toHaveLength(0)
+  })
+
+  it('applies a notEqual relation in partyCompare (INV-022)', () => {
+    const ledger = table([
+      {
+        invoiceNumber: '26141200000000000016',
+        invoiceCode: '',
+        issueDate: '2026-10-01',
+        amount: '10',
+        tax: '0',
+        total: '10',
+        buyerName: '示例科技有限公司',
+        buyerTaxId: '91110108MA01ABCDEF',
+        sellerName: '示例科技有限公司',
+        sellerTaxId: '91110108MA01ABCDEF',
+      },
+    ])
+    const result = check(pack, ledger, TODAY)
+    expect(
+      result.findings.some(
+        (item) => item.ruleId === 'INV-022' && item.message.includes('应当不同'),
+      ),
+    ).toBe(true)
   })
 
   it('resolves our own tax id from the profile instead of comparing against the template', () => {
@@ -192,7 +252,7 @@ describe('checks', () => {
         buyerName: '示例科技有限公司',
         buyerTaxId: '91110108MA01ABCDEF',
         sellerName: '北京华信贸易有限公司',
-        sellerTaxId: '91110108MA01234567',
+        sellerTaxId: '91110108MA0123456G',
       },
     ])
     const result = check(pack, ledger, TODAY)
@@ -258,5 +318,83 @@ describe('report', () => {
     expect(unsupportedAt).toBeGreaterThan(-1)
     expect(findingsAt === -1 || unsupportedAt < findingsAt).toBe(true)
     expect(markdown).toContain('未执行的规则不等于通过')
+  })
+})
+
+describe('Round 2 rule parameters', () => {
+  it('rejects an impossible calendar date instead of normalising it', () => {
+    expect(normaliseDate('2026-02-31')).toBe('2026-02-31')
+  })
+
+  const splitRow = (formNo: string, split: string, splitAmount: string) => ({
+    invoiceNumber: '26141200000000000020', invoiceCode: '', docType: 'vat_ne', issueDate: '2026-10-01',
+    amount: '50', tax: '0', total: '100', formNo, split, splitAmount,
+  })
+
+  it('allows an explicit split when the split amounts do not exceed the invoice total', () => {
+    const result = check(pack, table([splitRow('BX-1', 'true', '50'), splitRow('BX-2', 'true', '50')]), TODAY)
+    expect(result.findings.filter((item) => item.ruleId === 'INV-020')).toHaveLength(0)
+  })
+
+  it('reports an explicit split whose cumulative amount exceeds the invoice total', () => {
+    const result = check(pack, table([splitRow('BX-1', 'true', '60'), splitRow('BX-2', 'true', '60')]), TODAY)
+    const finding = result.findings.find((item) => item.ruleId === 'INV-020')
+    expect(finding?.message).toContain('超过价税合计')
+    expect(finding?.severities).toBe('error')
+  })
+
+  it('reports a split declaration that cannot be reconciled with splitAmount or total', () => {
+    const result = check(pack, table([splitRow('BX-1', 'true', ''), splitRow('BX-2', 'true', '50')]), TODAY)
+    expect(result.findings.some((item) => item.ruleId === 'INV-020' && item.message.includes('缺少可核对'))).toBe(true)
+  })
+
+  it('still reports a duplicate when only some rows are marked as split', () => {
+    const result = check(pack, table([splitRow('BX-1', 'true', '50'), splitRow('BX-2', 'false', '50')]), TODAY)
+    const finding = result.findings.find((item) => item.ruleId === 'INV-020')
+    expect(finding?.message).toContain('2 个报销单')
+  })
+
+  it('validates a Chinese seller tax id checksum', () => {
+    const ledger = table([{ invoiceNumber: '26141200000000000021', invoiceCode: '', amount: '10', tax: '0', total: '10', sellerName: '北京华信贸易有限公司', sellerTaxId: '91110108MA01234567' }])
+    const finding = check(pack, ledger, TODAY).findings.find((item) => item.ruleId === 'INV-010')
+    expect(finding?.message).toContain('统一社会信用代码')
+  })
+
+  it('flags a missing seller tax id except for allowed small-ticket doc types', () => {
+    const missing = check(pack, table([{ invoiceNumber: '26141200000000000022', invoiceCode: '', docType: 'vat_ne', amount: '10', tax: '0', total: '10', sellerName: '北京华信贸易有限公司', sellerTaxId: '' }]), TODAY)
+    expect(missing.findings.some((item) => item.ruleId === 'INV-010' && item.message.includes('sellerTaxId 为空'))).toBe(true)
+    const taxi = check(pack, table([{ invoiceNumber: '26141200000000000023', invoiceCode: '', docType: 'taxi', amount: '10', tax: '0', total: '10', sellerName: '北京华信贸易有限公司', sellerTaxId: '' }]), TODAY)
+    expect(taxi.findings.filter((item) => item.ruleId === 'INV-010')).toHaveLength(0)
+  })
+
+  it('downgrades a buyer name mismatch to the declared nameOnlySeverity when the tax id matches', () => {
+    const ledger = table([{ invoiceNumber: '26141200000000000024', invoiceCode: '', amount: '10', tax: '0', total: '10', buyerName: '别的公司', buyerTaxId: '91110108MA01ABCDEF' }])
+    const finding = check(pack, ledger, TODAY).findings.find((item) => item.ruleId === 'INV-009')
+    expect(finding?.severities).toBe('warn')
+    expect(finding?.message).toContain('税号一致')
+  })
+
+  it('reports a missing buyer tax id with the declared missingTaxIdSeverity', () => {
+    const ledger = table([{ invoiceNumber: '26141200000000000025', invoiceCode: '', amount: '10', tax: '0', total: '10', buyerName: '示例科技有限公司', buyerTaxId: '' }])
+    const finding = check(pack, ledger, TODAY).findings.find((item) => item.ruleId === 'INV-009')
+    expect(finding?.severities).toBe('warn')
+    expect(finding?.message).toContain('buyerTaxId 为空')
+  })
+})
+
+describe('Round 3 seller USCC policy', () => {
+  const row = { invoiceNumber: '26141200000000000030', invoiceCode: '', amount: '10', tax: '0', total: '10', sellerName: 'ACME PTE LTD', sellerTaxId: 'BAD-TAX' }
+  it('does not force USCC checksum validation on foreign-named sellers by default', () => {
+    expect(check(pack, table([row]), TODAY).findings.filter((item) => item.ruleId === 'INV-010')).toHaveLength(0)
+  })
+  it('allows a rule-level usccNamePattern override for foreign-named sellers', () => {
+    const rule = pack.rules.find((item) => item.id === 'INV-010')!
+    rule.check.usccNamePattern = '.*'
+    try {
+      const finding = check(pack, table([row]), TODAY).findings.find((item) => item.ruleId === 'INV-010')
+      expect(finding?.message).toContain('统一社会信用代码')
+    } finally {
+      delete rule.check.usccNamePattern
+    }
   })
 })
