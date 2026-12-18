@@ -6,13 +6,13 @@
 
 # dsh-invoice-ledger
 
-Versão atual `0.1.15`.
+Versão atual `0.1.16`.
 
 **Revise o livro de faturas inteiro antes do lançamento — cada diferença aponta a linha e traz o fundamento.**
 
 Complemento de verificação de livros de faturas para o DeepSeek Harness, feito para revisores financeiros e de reembolso: lê um livro e verifica duplicidades, aritmética, titular, datas e modelos; devolve uma lista de anomalias e um livro de trabalho de três folhas. Não altera o original, não acede à rede e não chama nenhum modelo.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalação](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 

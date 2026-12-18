@@ -6,13 +6,13 @@
 
 # dsh-invoice-ledger
 
-Versión actual `0.1.15`.
+Versión actual `0.1.16`.
 
 **Revisa todo el libro de facturas antes de contabilizarlo: cada diferencia señala la fila y trae su fundamento.**
 
 Complemento de comprobación de libros de facturas para DeepSeek Harness, pensado para revisores financieros y de reembolsos: lee un libro y comprueba duplicados, aritmética, titular, fechas y plantillas; devuelve una lista de anomalías y un libro de trabajo de tres hojas. No modifica el original, no se conecta a la red y no llama a ningún modelo.
 
-Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalación](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
