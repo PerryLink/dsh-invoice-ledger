@@ -12,6 +12,11 @@ import { buildWorkbook, renderMarkdown } from './report.ts'
 export const name = 'dsh-invoice-ledger'
 export const inject = ['tools']
 export { Config }
+export {
+  parseCnDigitalInvoiceXml,
+  verifyInvoiceArithmeticAndDedup,
+} from './v2-cn-einvoice.ts'
+export type { ParsedCnDigitalInvoice } from './v2-cn-einvoice.ts'
 
 /** Tool id exposed to the model, and the row id in `cordis.patch.yml`. */
 export const TOOL_NAME = 'invoice_ledger'
