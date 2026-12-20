@@ -6,7 +6,7 @@
 
 # dsh-invoice-ledger
 
-Current version `0.1.16`.
+Current version `0.1.17`.
 
 **Check the whole invoice ledger before it is booked — every difference points at a row and carries its basis.**
 
