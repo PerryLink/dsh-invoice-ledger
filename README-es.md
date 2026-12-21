@@ -6,7 +6,7 @@
 
 # dsh-invoice-ledger
 
-Versión actual `0.1.17`.
+Versión actual `0.1.18`.
 
 **Revisa todo el libro de facturas antes de contabilizarlo: cada diferencia señala la fila y trae su fundamento.**
 

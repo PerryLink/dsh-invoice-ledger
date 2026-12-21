@@ -6,7 +6,7 @@
 
 # dsh-invoice-ledger
 
-Versão atual `0.1.17`.
+Versão atual `0.1.18`.
 
 **Revise o livro de faturas inteiro antes do lançamento — cada diferença aponta a linha e traz o fundamento.**
 
