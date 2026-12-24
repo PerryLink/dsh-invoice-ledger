@@ -5,7 +5,7 @@
 [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Apenas arquivos locais, sem chamadas de rede nem chamadas de modelo
+DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apenas arquivos locais, sem chamadas de rede nem chamadas de modelo
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -82,7 +82,7 @@ Configure `rulePackFile` (padrão `rules/invoice-ledger.yaml`), `timeoutMs` (pad
 
 | Dimensão | Requisito |
 |---|---|
-| DeepSeek Harness | `>=0.3.0-rc.4 <0.4.0-0` |
+| DeepSeek Harness | `>=0.4.0-alpha.1 <0.5.0-0` |
 | Node.js | `>=24.9.0 <25` |
 | Dependências de execução | `dsh-table-ingest ^0.2.1` |
 | Plataforma | Qualquer ambiente que execute DSH (ESM puro) |
