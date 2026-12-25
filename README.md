@@ -5,7 +5,7 @@
 [English](README-en.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · 仅本地文件、无网络请求、无模型调用
+DeepSeek Harness `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · 仅本地文件、无网络请求、无模型调用
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -82,7 +82,7 @@ node samples/quickstart/run.mjs --check
 
 | 维度 | 要求 |
 |---|---|
-| DeepSeek Harness | `>=0.3.0-rc.4 <0.4.0-0` |
+| DeepSeek Harness | `>=0.3.0-rc.4 <0.5.0-0` |
 | Node.js | `>=24.9.0 <25` |
 | 运行时依赖 | `dsh-table-ingest ^0.2.1` |
 | 平台 | 所有支持 DSH 的桌面与服务器环境（纯 ESM） |
