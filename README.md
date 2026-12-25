@@ -5,7 +5,7 @@
 [English](README-en.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 仅本地文件、无网络请求、无模型调用
+DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 轴1 执行隔离：Plugin Local-Only（插件零外联） · 轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（非 `E2E-Airgapped` 自证，取决于宿主机模型端点）
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
