@@ -27,6 +27,13 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 # e.g., dsh plugin --profile web add dsh-invoice-ledger
 ```
 
+### Try this first after install
+
+> 用自带样例核对一遍发票台账，告诉我发现了几条问题、分别是什么级别。
+
+*(Bundled sample: `samples/quickstart/input/invoices.csv`)*
+
+
 2. Minimal configuration (`cordis.patch.yml`, defaults work out of the box):
 
 ```yaml
@@ -42,6 +49,8 @@ node samples/quickstart/run.mjs --check
 ```
 
 Uninstall with `dsh plugin --profile web remove dsh-invoice-ledger`.
+
+**First-run chat prompt:** *"Audit my invoice ledger CSV with `dsh-invoice-ledger` for 20-digit e-invoice key formatting, subtotal + tax = total consistency, and duplicate invoices."*
 
 ## Core Capabilities
 

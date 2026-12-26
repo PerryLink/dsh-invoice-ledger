@@ -27,6 +27,13 @@ dsh plugin --profile <name> add dsh-invoice-ledger
 # 例如：dsh plugin --profile web add dsh-invoice-ledger
 ```
 
+### 装完后第一句试试
+
+> 用自带样例核对一遍发票台账，告诉我发现了几条问题、分别是什么级别。
+
+*(自带样例路径：`samples/quickstart/input/invoices.csv`，零准备直接可测)*
+
+
 2. 最小配置（`cordis.patch.yml`，默认参数开箱可用）：
 
 ```yaml
@@ -42,6 +49,8 @@ node samples/quickstart/run.mjs --check
 ```
 
 卸载命令：`dsh plugin --profile web remove dsh-invoice-ledger`。
+
+**首跑对话示例**：*「用 `dsh-invoice-ledger` 核验我的发票台账 CSV，检查 20 位全电发票号格式、价税合计勾稽与重复开票记录。」*
 
 ## 核心能力
 
