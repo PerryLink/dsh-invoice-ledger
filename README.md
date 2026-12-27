@@ -5,7 +5,7 @@
 [English](README-en.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 轴1 执行隔离：Plugin Local-Only（插件零外联） · 轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（非 `E2E-Airgapped` 自证，取决于宿主机模型端点）
+DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · 轴1 执行隔离：Plugin Local-Only（插件零外联） · 轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（非 `E2E-Airgapped` 自证，取决于宿主机模型端点）
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -52,6 +52,11 @@ node samples/quickstart/run.mjs --check
 
 **首跑对话示例**：*「用 `dsh-invoice-ledger` 核验我的发票台账 CSV，检查 20 位全电发票号格式、价税合计勾稽与重复开票记录。」*
 
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
+
 ## 核心能力
 
 - **8 类确定性检查器**：覆盖 `invoiceKey`（20 位全电发票号按字符串保真）、`moneyEquation`（金额 + 税额 = 价税合计，容差 `0.02` 元）、`uniqueInvoice`（单表查重）、`duplicateAcross`（跨批次查重）、`dateWindow`（开票日期窗口）、`partyMatch`、`partyCompare` 与 `placeholderScan`。
@@ -91,7 +96,7 @@ node samples/quickstart/run.mjs --check
 
 | 维度 | 要求 |
 |---|---|
-| DeepSeek Harness | `>=0.4.0-alpha.1 <0.5.0-0` |
+| DeepSeek Harness | `>=0.4.0-rc.1 <0.5.0-0` |
 | Node.js | `>=24.9.0 <25` |
 | 运行时依赖 | `dsh-table-ingest ^0.2.1` |
 | 平台 | 所有支持 DSH 的桌面与服务器环境（纯 ESM） |

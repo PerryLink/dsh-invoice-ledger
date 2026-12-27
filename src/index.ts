@@ -51,6 +51,7 @@ export function resolvePackageFile(relative: string): string {
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
+  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
   return ctx.tools.register(
     defineTool({
       name: TOOL_NAME,
@@ -96,19 +97,23 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
       timeoutMs: config.timeoutMs,
       isConcurrencySafe: () => true,
       async execute(args, exec) {
+        const signal =
+          fiberSignal && typeof AbortSignal.any === 'function'
+            ? AbortSignal.any([fiberSignal, exec.signal])
+            : exec.signal
         if (args.file === undefined || args.file.trim() === '') throw new Error('必须提供 file')
         const path = resolve(args.file)
-        exec.signal.throwIfAborted()
-        const buffer = await readFile(path)
+        signal.throwIfAborted()
+        const buffer = await readFile(path, { signal })
 
         const packPath = resolvePackageFile(args.rulePackFile?.trim() || config.rulePackFile)
-        const pack = loadPack(await readFile(packPath, 'utf8'))
+        const pack = loadPack(await readFile(packPath, { encoding: 'utf8', signal }))
 
         const ingested = ingestToTable(buffer, path)
         if (!ingested.ok || ingested.table === undefined) {
           throw new Error(`无法从 ${path} 抽出表格：${ingested.error ?? '未知原因'}`)
         }
-        exec.signal.throwIfAborted()
+        signal.throwIfAborted()
 
         const today = args.today?.trim() || new Date().toISOString().slice(0, 10)
         const result = check(pack, ingested.table, today)
@@ -118,7 +123,7 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
         const target = args.outFile !== undefined && args.outFile.trim() !== '' ? resolve(args.outFile) : resolve(config.workbook)
         let workbookPath = ''
         try {
-          await writeFile(target, workbook)
+          await writeFile(target, workbook, { signal })
           workbookPath = target
         } catch {
           workbookPath = ''
