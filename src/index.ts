@@ -51,7 +51,9 @@ export function resolvePackageFile(relative: string): string {
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
-  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  const fiberSignal = fiber?.signal
+  if (fiber?.isDisposed || fiberSignal?.aborted) return () => {}
   return ctx.tools.register(
     defineTool({
       name: TOOL_NAME,
@@ -95,52 +97,65 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
         render: (_args, value) => [{ type: 'text', text: (value as { markdown: string }).markdown }],
       },
       timeoutMs: config.timeoutMs,
-      isConcurrencySafe: () => true,
+      isConcurrencySafe: () => false,
       async execute(args, exec) {
-        const signal =
-          fiberSignal && typeof AbortSignal.any === 'function'
-            ? AbortSignal.any([fiberSignal, exec.signal])
-            : exec.signal
-        if (args.file === undefined || args.file.trim() === '') throw new Error('必须提供 file')
-        const path = resolve(args.file)
-        signal.throwIfAborted()
-        const buffer = await readFile(path, { signal })
-
-        const packPath = resolvePackageFile(args.rulePackFile?.trim() || config.rulePackFile)
-        const pack = loadPack(await readFile(packPath, { encoding: 'utf8', signal }))
-
-        const ingested = ingestToTable(buffer, path)
-        if (!ingested.ok || ingested.table === undefined) {
-          throw new Error(`无法从 ${path} 抽出表格：${ingested.error ?? '未知原因'}`)
+        const controller = new AbortController()
+        const onFiberAbort = () => controller.abort(fiberSignal?.reason)
+        const onExecAbort = () => controller.abort(exec.signal.reason)
+        if (fiberSignal?.aborted) {
+          controller.abort(fiberSignal.reason)
+        } else if (exec.signal.aborted) {
+          controller.abort(exec.signal.reason)
+        } else {
+          fiberSignal?.addEventListener('abort', onFiberAbort, { once: true })
+          exec.signal.addEventListener('abort', onExecAbort, { once: true })
         }
-        signal.throwIfAborted()
-
-        const today = args.today?.trim() || new Date().toISOString().slice(0, 10)
-        const result = check(pack, ingested.table, today)
-        const markdown = renderMarkdown(result, path, pack.version)
-        const workbook = buildWorkbook(result)
-
-        const target = args.outFile !== undefined && args.outFile.trim() !== '' ? resolve(args.outFile) : resolve(config.workbook)
-        let workbookPath = ''
+        const signal = controller.signal
         try {
-          await writeFile(target, workbook, { signal })
-          workbookPath = target
-        } catch {
-          workbookPath = ''
-        }
+          if (args.file === undefined || args.file.trim() === '') throw new Error('必须提供 file')
+          const path = resolve(args.file)
+          signal.throwIfAborted()
+          const buffer = await readFile(path, { signal })
 
-        return {
-          plugin: name,
-          target: path,
-          packVersion: pack.version,
-          summary: result.summary,
-          findingCount: result.findings.length,
-          unsupportedCount: result.unsupported.length,
-          unsupported: result.unsupported.map((rule) => `${rule.id} ${rule.title} (${rule.kind})`),
-          markdown,
-          resultJson: JSON.stringify(result),
-          workbookPath,
-          workbookBase64: workbook.toString('base64'),
+          const packPath = resolvePackageFile(args.rulePackFile?.trim() || config.rulePackFile)
+          const pack = loadPack(await readFile(packPath, { encoding: 'utf8', signal }))
+
+          const ingested = ingestToTable(buffer, path)
+          if (!ingested.ok || ingested.table === undefined) {
+            throw new Error(`无法从 ${path} 抽出表格：${ingested.error ?? '未知原因'}`)
+          }
+          signal.throwIfAborted()
+
+          const today = args.today?.trim() || new Date().toISOString().slice(0, 10)
+          const result = check(pack, ingested.table, today)
+          const markdown = renderMarkdown(result, path, pack.version)
+          const workbook = buildWorkbook(result)
+
+          const target = args.outFile !== undefined && args.outFile.trim() !== '' ? resolve(args.outFile) : resolve(config.workbook)
+          let workbookPath = ''
+          try {
+            await writeFile(target, workbook, { signal })
+            workbookPath = target
+          } catch {
+            workbookPath = ''
+          }
+
+          return {
+            plugin: name,
+            target: path,
+            packVersion: pack.version,
+            summary: result.summary,
+            findingCount: result.findings.length,
+            unsupportedCount: result.unsupported.length,
+            unsupported: result.unsupported.map((rule) => `${rule.id} ${rule.title} (${rule.kind})`),
+            markdown,
+            resultJson: JSON.stringify(result),
+            workbookPath,
+            workbookBase64: workbook.toString('base64'),
+          }
+        } finally {
+          fiberSignal?.removeEventListener('abort', onFiberAbort)
+          exec.signal.removeEventListener('abort', onExecAbort)
         }
       },
     }),
