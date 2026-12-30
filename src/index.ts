@@ -8,6 +8,7 @@ import { Config } from './config.ts'
 import type { Config as ConfigShape } from './config.ts'
 import { check, loadPack } from './engine.ts'
 import { buildWorkbook, renderMarkdown } from './report.ts'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = 'dsh-invoice-ledger'
 export const inject = ['tools']
@@ -51,9 +52,8 @@ export function resolvePackageFile(relative: string): string {
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
-  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  const fiberSignal = fiber?.signal
-  if (fiber?.isDisposed || fiberSignal?.aborted) return () => {}
+  if (!isFiberLive(ctx)) return () => {}
+  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
   return ctx.tools.register(
     defineTool({
       name: TOOL_NAME,
