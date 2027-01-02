@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Invoice ledger",
-    "description": "Check the whole invoice ledger before it is booked — every difference points at a row and carries its basis."
+    "description": "Check the whole invoice ledger before it is booked — every difference points at a row and carries its basis.",
+    "detail": "docs/MARKET-en.md"
   }
 }
